@@ -22,7 +22,7 @@ It includes:
 Install the package in a Laravel app:
 
 ```bash
-composer require sakibulhaque/laravel-chatbot
+composer require sakibulrasel/laravel-chatbot
 ```
 
 Run the package installer:
@@ -253,7 +253,7 @@ In the target Laravel app's `composer.json`:
 Then install:
 
 ```bash
-composer require sakibulhaque/laravel-chatbot:*
+composer require sakibulrasel/laravel-chatbot:*
 php artisan chatbot:install
 ```
 
@@ -274,7 +274,7 @@ Then submit the GitHub repository to [Packagist](https://packagist.org/).
 After Packagist indexes the package, users can install it with:
 
 ```bash
-composer require sakibulhaque/laravel-chatbot
+composer require sakibulrasel/laravel-chatbot
 ```
 
 ## Local Workbench
