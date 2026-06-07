@@ -14,12 +14,22 @@ Route::prefix(config('chatbot.route_prefix', 'chatbot-admin'))
     ->middleware(config('chatbot.middleware', ['web']))
     ->name('chatbot.admin.')
     ->group(function (): void {
-        Route::get('/login', [AuthController::class, 'create'])->name('login');
-        Route::post('/login', [AuthController::class, 'store'])->name('login.store');
+        if (! config('chatbot.use_host_auth', false)) {
+            Route::get('/login', [AuthController::class, 'create'])->name('login');
+            Route::post('/login', [AuthController::class, 'store'])->name('login.store');
+        }
 
-        Route::middleware(config('chatbot.admin_middleware', ['web', 'chatbot.admin.auth']))
+        Route::middleware(
+            config(
+                'chatbot.admin_middleware',
+                config('chatbot.use_host_auth', false) ? ['web', 'auth'] : ['web', 'chatbot.admin.auth']
+            )
+        )
             ->group(function (): void {
-                Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+                if (! config('chatbot.use_host_auth', false)) {
+                    Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+                }
+
                 Route::get('/dashboard', DashboardController::class)->name('dashboard');
                 Route::get('/analytics', AnalyticsController::class)->name('analytics');
 
@@ -29,6 +39,7 @@ Route::prefix(config('chatbot.route_prefix', 'chatbot-admin'))
                 Route::resource('questionnaires', QuestionnaireController::class)
                     ->except(['show']);
                 Route::get('/questionnaires-export', [QuestionnaireController::class, 'export'])->name('questionnaires.export');
+                Route::get('/questionnaires-sample', [QuestionnaireController::class, 'sample'])->name('questionnaires.sample');
                 Route::post('/questionnaires-import', [QuestionnaireController::class, 'import'])->name('questionnaires.import');
 
                 Route::get('/unanswered-questions', [UnansweredQuestionController::class, 'index'])->name('unanswered.index');

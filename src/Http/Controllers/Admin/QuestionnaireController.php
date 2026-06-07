@@ -112,6 +112,141 @@ class QuestionnaireController extends Controller
         ]);
     }
 
+    public function sample(): Response
+    {
+        $stream = fopen('php://temp', 'r+');
+
+        fputcsv($stream, ['question', 'answer', 'keywords', 'category', 'status', 'sort_order']);
+
+        $sampleRows = [
+            [
+                'What are your office hours?',
+                'Our office is open from 9:00 AM to 6:00 PM, Sunday to Thursday.',
+                'office hours,opening time,business hours',
+                'General Support',
+                'active',
+                '1',
+            ],
+            [
+                'How can I contact Republic Insurance support?',
+                'You can contact our support team through the hotline, email, or by visiting the nearest branch.',
+                'support,contact,help,hotline,email',
+                'Contact',
+                'active',
+                '2',
+            ],
+            [
+                'Where is your head office located?',
+                'Our head office address is available on the Contact Us page of the website.',
+                'head office,address,location,office address',
+                'Contact',
+                'active',
+                '3',
+            ],
+            [
+                'What insurance products do you offer?',
+                'We offer multiple insurance products including motor, fire, marine cargo, marine hull, engineering, and miscellaneous insurance services.',
+                'products,insurance types,motor,fire,marine cargo,marine hull,engineering',
+                'Products',
+                'active',
+                '4',
+            ],
+            [
+                'How do I make an online payment?',
+                'You can use the Online Payment option from the website homepage and complete the payment with the required policy information.',
+                'online payment,payment,pay premium,bill',
+                'Payments',
+                'active',
+                '5',
+            ],
+            [
+                'How can I submit a motor insurance claim?',
+                'To submit a motor claim, contact the claims department immediately and provide your policy details, incident information, and supporting documents.',
+                'motor claim,submit claim,claims department,accident claim',
+                'Claims',
+                'active',
+                '6',
+            ],
+            [
+                'What documents are needed for a fire insurance claim?',
+                'Claim documents may include the policy copy, incident report, photographs, claim form, and any supporting assessment documents.',
+                'fire claim,claim documents,required documents,policy documents',
+                'Claims',
+                'active',
+                '7',
+            ],
+            [
+                'How can I find the nearest branch?',
+                'You can view branch information from the branches section on the website or contact support for guidance.',
+                'branch,nearest branch,branch address,office branch',
+                'Branches',
+                'active',
+                '8',
+            ],
+            [
+                'Can I renew my insurance policy online?',
+                'Please contact our support team or nearest branch to confirm policy renewal steps and payment options.',
+                'renew policy,policy renewal,insurance renewal',
+                'Policy Service',
+                'active',
+                '9',
+            ],
+            [
+                'How do I get a quotation for marine cargo insurance?',
+                'You can submit a quotation request from the website quote form or contact our underwriting team for marine cargo pricing assistance.',
+                'quotation,marine cargo quote,price estimate,premium quote',
+                'Sales',
+                'active',
+                '10',
+            ],
+            [
+                'What is covered under motor insurance?',
+                'Motor insurance coverage depends on the policy type and may include accidental damage, third-party liability, and other approved benefits.',
+                'motor insurance coverage,car insurance,vehicle policy',
+                'Motor Insurance',
+                'active',
+                '11',
+            ],
+            [
+                'What is covered under fire insurance?',
+                'Fire insurance generally covers loss or damage caused by fire and related approved risks, subject to policy terms and conditions.',
+                'fire insurance coverage,fire policy,property insurance',
+                'Fire Insurance',
+                'active',
+                '12',
+            ],
+            [
+                'What is marine cargo insurance?',
+                'Marine cargo insurance helps protect goods in transit against covered loss or damage during shipment.',
+                'marine cargo insurance,cargo cover,shipment insurance',
+                'Marine Insurance',
+                'active',
+                '13',
+            ],
+            [
+                'How long does claim settlement take?',
+                'Claim settlement time depends on document completion, survey requirements, and policy verification.',
+                'claim settlement,claim processing time,settlement time',
+                'Claims',
+                'active',
+                '14',
+            ],
+        ];
+
+        foreach ($sampleRows as $row) {
+            fputcsv($stream, $row);
+        }
+
+        rewind($stream);
+        $content = stream_get_contents($stream) ?: '';
+        fclose($stream);
+
+        return response($content, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="chatbot-questionnaire-sample.csv"',
+        ]);
+    }
+
     public function import(ImportQuestionnairesRequest $request): RedirectResponse
     {
         $result = $this->importExportService->importFromCsv(

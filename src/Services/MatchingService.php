@@ -32,6 +32,18 @@ class MatchingService
             return ['questionnaire' => $exact, 'score' => 1.0, 'strategy' => 'exact'];
         }
 
+        $containsMatch = $this->containsQuestionMatch($questionnaires, $normalizedMessage);
+
+        if ($containsMatch) {
+            return $containsMatch;
+        }
+
+        $tokenMatch = $this->tokenMatch($questionnaires, $normalizedMessage);
+
+        if ($tokenMatch && $tokenMatch['score'] >= 0.6) {
+            return $tokenMatch;
+        }
+
         $keywordMatch = $this->keywordMatch($questionnaires, $normalizedMessage);
 
         if ($keywordMatch) {
@@ -45,6 +57,60 @@ class MatchingService
         }
 
         return null;
+    }
+
+    protected function containsQuestionMatch(Collection $questionnaires, string $normalizedMessage): ?array
+    {
+        foreach ($questionnaires as $questionnaire) {
+            $normalizedQuestion = $this->normalize($questionnaire->question);
+
+            if ($normalizedQuestion === '') {
+                continue;
+            }
+
+            if (Str::contains($normalizedMessage, $normalizedQuestion) || Str::contains($normalizedQuestion, $normalizedMessage)) {
+                return ['questionnaire' => $questionnaire, 'score' => 0.98, 'strategy' => 'contains'];
+            }
+        }
+
+        return null;
+    }
+
+    protected function tokenMatch(Collection $questionnaires, string $normalizedMessage): ?array
+    {
+        $messageTokens = collect(explode(' ', $normalizedMessage))
+            ->filter(fn (string $token) => $token !== '')
+            ->values();
+
+        if ($messageTokens->isEmpty()) {
+            return null;
+        }
+
+        $best = null;
+
+        foreach ($questionnaires as $questionnaire) {
+            $questionTokens = collect(explode(' ', $this->normalize($questionnaire->question)))
+                ->filter(fn (string $token) => $token !== '')
+                ->values();
+
+            if ($questionTokens->isEmpty()) {
+                continue;
+            }
+
+            $intersectionCount = $messageTokens->intersect($questionTokens)->count();
+
+            if ($intersectionCount === 0) {
+                continue;
+            }
+
+            $score = round($intersectionCount / max($messageTokens->count(), $questionTokens->count()), 2);
+
+            if (! $best || $score > $best['score']) {
+                $best = ['questionnaire' => $questionnaire, 'score' => $score, 'strategy' => 'token'];
+            }
+        }
+
+        return $best;
     }
 
     protected function keywordMatch(Collection $questionnaires, string $normalizedMessage): ?array

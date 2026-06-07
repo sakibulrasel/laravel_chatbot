@@ -5,6 +5,7 @@ return [
     'public_route_prefix' => 'chatbot',
     'middleware' => ['web'],
     'admin_middleware' => ['web', 'chatbot.admin.auth'],
+    'use_host_auth' => false,
     'store_conversations' => true,
     'enable_widget' => true,
     'fallback_message' => 'Sorry, I could not understand your question.',
